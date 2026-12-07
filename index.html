@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>NetCheck · 个人网络分流检测台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><circle cx='50' cy='50' r='28' fill='none' stroke='%2338bdf8' stroke-width='7'/><circle cx='50' cy='50' r='10' fill='%2334d399'/></svg>">
+<style>
+:root {
+  --bg: #080d18;
+  --bg-elev: rgba(17, 25, 42, 0.78);
+  --bg-card: rgba(15, 23, 40, 0.84);
+  --bg-soft: rgba(30, 41, 66, 0.45);
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --purple: #a78bfa;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 10%, rgba(52, 211, 153, 0.10), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(167, 139, 250, 0.08), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+/* Header */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.22));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+}
+
+.subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Controls */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, transform 0.12s, opacity 0.16s;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(30, 41, 66, 0.9);
+  border-color: rgba(148, 163, 184, 0.38);
+}
+
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  border-color: rgba(125, 211, 252, 0.6);
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-pill input { display: none; }
+
+.switch {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  position: relative;
+  transition: background 0.18s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  transition: transform 0.18s;
+}
+
+.toggle-pill input:checked + .switch {
+  background: #0ea5e9;
+}
+
+.toggle-pill input:checked + .switch::after {
+  transform: translateX(14px);
+}
+
+/* Verdict Banner */
+.verdict {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.25s, background 0.25s;
+}
+
+.verdict.ok {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(15, 23, 40, 0.88));
+}
+
+.verdict.warn {
+  border-color: rgba(251, 191, 36, 0.38);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 40, 0.88));
+}
+
+.verdict.danger {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(15, 23, 40, 0.90));
+}
+
+.verdict-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verdict-main {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict.ok .verdict-main { color: var(--ok); }
+.verdict.warn .verdict-main { color: var(--warn); }
+.verdict.danger .verdict-main { color: var(--danger); }
+
+.verdict-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.alert-chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.alert-chip.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.25); }
+.alert-chip.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.28); }
+.alert-chip.danger { color: var(--danger); background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.3); }
+
+/* Lock Bar */
+.lock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+}
+
+.lock-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lock-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.input {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: rgba(8, 13, 24, 0.72);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  outline: none;
+  min-width: 170px;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.lock-hint {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+/* Grids */
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 780px) {
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1040px) {
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Card */
+.card {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.card-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+}
+
+.card-head.compact {
+  min-height: 0;
+  padding: 13px 16px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.dot.pending {
+  background: var(--accent);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
+.dot.danger { background: var(--danger); box-shadow: 0 0 8px rgba(248, 113, 113, 0.7); }
+.dot.blue { background: var(--accent); box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
+.dot.purple { background: var(--purple); box-shadow: 0 0 8px rgba(167, 139, 250, 0.65); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.ip-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.ip-val {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.geo-line {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 18px;
+}
+
+.note-line {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  min-height: 18px;
+}
+
+.note-line.ok { color: var(--ok); }
+.note-line.warn { color: var(--warn); }
+.note-line.danger { color: var(--danger); }
+
+.lat {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.lat.fast { color: var(--ok); }
+.lat.mid { color: var(--warn); }
+.lat.slow { color: var(--danger); }
+
+/* Rows inside cards */
+.card-body {
+  padding: 4px 16px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+  min-height: 52px;
+}
+
+.row:last-child { border-bottom: none; }
+
+.row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.row-host {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.row-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.row-ip {
+  font-family: var(--mono);
+  color: #93c5fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.badge.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.28); }
+.badge.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.3); }
+.badge.danger { color: var(--danger); background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.32); }
+.badge.info { color: var(--accent); background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.28); }
+
+/* Purity & Env panel */
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.kv-item {
+  background: rgba(8, 13, 24, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.09);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kv-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.kv-val {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kv-val.mono { font-family: var(--mono); }
+
+.risk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 12px;
+}
+
+.ext-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 12px;
+}
+
+.ext-links a {
+  color: var(--accent);
+  text-decoration: none;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  transition: background 0.15s;
+}
+
+.ext-links a:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+/* Custom probes */
+.custom-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.custom-form .input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: rgba(8, 13, 24, 0.72);
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+
+.del-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
+.del-btn:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.empty-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 10px 0;
+}
+
+.footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #f8fafc;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 99;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="brand">
+      <div class="title-row">
+        <div class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/>
+          </svg>
+        </div>
+        <h1>NetCheck · 个人网络分流检测台</h1>
+      </div>
+      <div class="subtitle">三段分流核验 · AI 出口一致性 · IP 纯净度 · DNS / WebRTC / IPv6 防泄露</div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" id="runBtn">重新检测</button>
+      <button class="btn" id="copyBtn">复制报告</button>
+      <label class="toggle-pill" title="截图或分享时隐藏 IP 后段与城市">
+        <span>隐藏 IP/地区</span>
+        <input type="checkbox" id="maskToggle">
+        <span class="switch"></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- Hero Verdict -->
+  <section class="verdict" id="verdictBox">
+    <div class="verdict-top">
+      <div class="verdict-main" id="verdictText">正在初始化检测…</div>
+      <div class="verdict-meta" id="verdictTime"></div>
+    </div>
+    <div class="verdict-alerts" id="verdictAlerts"></div>
+  </section>
+
+  <!-- Expected Residential IP Lock Bar -->
+  <section class="lock-bar">
+    <div class="lock-left">
+      <span class="lock-label">预期静态住宅 IP</span>
+      <input class="input" id="expectedIpInput" type="text" placeholder="如 1.2.3.4 或前段 1.2.3" autocomplete="off" spellcheck="false">
+      <button class="btn btn-sm" id="saveLockBtn">保存锁定</button>
+      <button class="btn btn-sm" id="useCurrentAiBtn">锁定当前 AI 出口</button>
+      <button class="btn btn-sm" id="clearLockBtn">清除</button>
+    </div>
+    <span class="lock-hint">仅保存在本机浏览器 localStorage，不上传、不写入源码</span>
+  </section>
+
+  <!-- Row 1: 3 Routing Cards -->
+  <section class="grid-3">
+    <!-- AI Residential -->
+    <article class="card" id="card-ai">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-ai"></span>🏠 静态住宅 IP 出口</div>
+          <span class="lat" id="lat-ai"></span>
+        </div>
+        <div class="ip-line"><span class="ip-val" id="ip-ai">检测中…</span></div>
+        <div class="geo-line" id="geo-ai"></div>
+        <div class="note-line" id="note-ai"></div>
+      </div>
+      <div class="card-body" id="rows-ai"></div>
+    </article>
+
+    <!-- Daily Relay + MATCH Fallback -->
+    <article class="card" id="card-relay">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-relay"></span>🌐 日常上网 & 兜底出口</div>
+          <span class="lat" id="lat-relay"></span>
+        </div>
+        <div class="ip-line"><span class="ip-val" id="ip-relay">检测中…</span></div>
+        <div class="geo-line" id="geo-relay"></div>
+        <div class="note-line" id="note-relay"></div>
+      </div>
+      <div class="card-body" id="rows-relay"></div>
+    </article>
+
+    <!-- CN Direct -->
+    <article class="card" id="card-cn">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-cn"></span>🔗 国内直连出口</div>
+          <span class="lat" id="lat-cn"></span>
+        </div>
+        <div class="ip-line"><span class="ip-val" id="ip-cn">检测中…</span></div>
+        <div class="geo-line" id="geo-cn"></div>
+        <div class="note-line" id="note-cn"></div>
+      </div>
+      <div class="card-body" id="rows-cn"></div>
+    </article>
+  </section>
+
+  <!-- Row 2: IP Purity + Env Consistency / Custom Probes -->
+  <section class="grid-2">
+    <article class="card" id="card-purity">
+      <div class="card-head compact">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-purity"></span>🛡️ 住宅 IP 纯净度与归属</div>
+          <span class="badge" id="purity-score-badge">等待出口 IP</span>
+        </div>
+        <div class="note-line" id="note-purity">获取到 AI 出口 IP 后自动查询 ASN / ISP 与风控标记</div>
+      </div>
+      <div class="kv-grid" id="purity-kv">
+        <div class="kv-item"><span class="kv-label">ASN</span><span class="kv-val mono" id="p-asn">-</span></div>
+        <div class="kv-item"><span class="kv-label">ISP / 运营商</span><span class="kv-val" id="p-isp">-</span></div>
+        <div class="kv-item"><span class="kv-label">归属地</span><span class="kv-val" id="p-loc">-</span></div>
+        <div class="kv-item"><span class="kv-label">IP 时区</span><span class="kv-val mono" id="p-tz">-</span></div>
+      </div>
+      <div class="risk-badges" id="purity-badges"></div>
+      <div class="ext-links" id="purity-links">
+        <span style="color: var(--text-dim);">深度复核：</span>
+        <span style="color: var(--text-dim);">等待 IP…</span>
+      </div>
+    </article>
+
+    <article class="card" id="card-env">
+      <div class="card-head compact">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-env"></span>🧭 浏览器环境与自定义探针</div>
+          <span class="badge" id="env-badge">本地检测</span>
+        </div>
+        <div class="note-line" id="note-env">核对浏览器时区/语言与住宅 IP 地区是否一致</div>
+      </div>
+      <div class="kv-grid" style="padding-bottom: 8px;">
+        <div class="kv-item"><span class="kv-label">浏览器时区</span><span class="kv-val mono" id="e-tz">-</span></div>
+        <div class="kv-item"><span class="kv-label">浏览器语言</span><span class="kv-val mono" id="e-lang">-</span></div>
+      </div>
+      <div class="card-body" id="rows-custom" style="padding-top: 0;"></div>
+      <form class="custom-form" id="customForm">
+        <input class="input" id="customHostInput" type="text" placeholder="添加自定义域名，如 cursor.com 或 apple.com" autocomplete="off" spellcheck="false">
+        <select class="select" id="customModeSelect">
+          <option value="ping">连通测速</option>
+          <option value="trace">CF Trace 读IP</option>
+        </select>
+        <button class="btn btn-sm" type="submit">+ 添加</button>
+      </form>
+    </article>
+  </section>
+
+  <!-- Row 3: 3 Leak Cards -->
+  <section class="grid-3">
+    <article class="card" id="card-dns">
+      <div class="card-head compact">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-dns"></span>🔒 DNS 泄露检测</div>
+          <span class="badge" id="badge-dns">检测中</span>
+        </div>
+        <div class="note-line" id="note-dns">检查境外域名解析是否被本地 DNS 接管</div>
+      </div>
+      <div class="card-body" id="rows-dns"></div>
+    </article>
+
+    <article class="card" id="card-webrtc">
+      <div class="card-head compact">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-webrtc"></span>📡 WebRTC 泄露检测</div>
+          <span class="badge" id="badge-webrtc">检测中</span>
+        </div>
+        <div class="note-line" id="note-webrtc">检查 UDP / STUN 实时连接是否绕过 TUN 暴露本地 IP</div>
+      </div>
+      <div class="card-body" id="rows-webrtc"></div>
+    </article>
+
+    <article class="card" id="card-ipv6">
+      <div class="card-head compact">
+        <div class="card-title-row">
+          <div class="card-title"><span class="dot" id="dot-ipv6"></span>🌐 IPv6 泄露检测</div>
+          <span class="badge" id="badge-ipv6">检测中</span>
+        </div>
+        <div class="note-line" id="note-ipv6">检查双栈网络是否通过本地宽带 IPv6 直连海外</div>
+      </div>
+      <div class="card-body" id="rows-ipv6"></div>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <div>纯前端本地实时探测 · 零后端 · 无第三方统计脚本 · 适用于 Clash Verge Rev / Shadowrocket 等分流架构</div>
+    <div>规则基线：AI 站点走静态住宅 IP · 常规与未收录海外站点（MATCH）走中转兜底 · 国内站点直连</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TIMEOUT = 9000;
+  var KEYS = {
+    MASK: 'my_netcheck_mask_v1',
+    EXPECTED_IP: 'my_netcheck_expected_ip_v1',
+    CUSTOM_PROBES: 'my_netcheck_custom_probes_v1'
+  };
+
+  var state = {
+    running: false,
+    runSeq: 0,
+    masked: false,
+    expectedIp: '',
+    customProbes: [],
+    lastTimestamp: '',
+    routing: {},      // claude, chatgpt, gemini, relay, fallback, youtube, wiki, cn, baidu, bili, taobao
+    aiExit: null,     // unified AI exit object { ip, cc, region, detail, latency, mismatch }
+    relayExit: null,
+    cnExit: null,
+    purity: null,
+    dns: null,
+    webrtc: null,
+    ipv6: null,
+    customResults: {},
+    verdictSummary: { level: '', text: '', alerts: [] }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['zh-CN'], { type: 'region' }); } catch (e) {}
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function flagEmoji(cc) {
+    if (!cc || !/^[A-Za-z]{2}$/.test(cc)) return '';
+    var u = cc.toUpperCase();
+    return String.fromCodePoint(0x1F1E6 + u.charCodeAt(0) - 65, 0x1F1E6 + u.charCodeAt(1) - 65);
+  }
+
+  function regionLabel(cc) {
+    if (!cc) return '';
+    var u = cc.toUpperCase();
+    var name = u;
+    try { name = (regionNames && regionNames.of(u)) || u; } catch (e) {}
+    return (flagEmoji(u) + ' ' + name).trim();
+  }
+
+  function latCls(ms) {
+    if (ms < 450) return 'fast';
+    if (ms < 900) return 'mid';
+    return 'slow';
+  }
+
+  function lineKey(ip) {
+    if (!ip) return '';
+    var s = String(ip).trim();
+    if (s.indexOf(':') >= 0) return s.toLowerCase().split(':').slice(0, 4).join(':');
+    return s.split('.').slice(0, 3).join('.');
+  }
+
+  function exitKey(r) {
+    if (!r || !r.ip) return '';
+    if (r.cc === 'CN') return 'CN-LOCAL';
+    return lineKey(r.ip);
+  }
+
+  function isValidIp(s) {
+    return typeof s === 'string' && /^[0-9a-fA-F.:]+$/.test(s) && /\d/.test(s);
+  }
+
+  function maskIp(ip) {
+    if (!ip) return '';
+    if (!state.masked) return ip;
+    var s = String(ip);
+    if (s.indexOf(':') >= 0) {
+      return s.split(':').map(function (g, i) {
+        return (i < 2 || g === '') ? g : g.replace(/./g, '*');
+      }).join(':');
+    }
+    var parts = s.split('.');
+    if (parts.length !== 4) return s.replace(/[0-9A-Za-z]/g, '*');
+    return parts.map(function (seg, i) {
+      return i < 2 ? seg : seg.replace(/./g, '*');
+    }).join('.');
+  }
+
+  function maskGeo(s) {
+    if (!s || !state.masked) return s || '';
+    return String(s).split(' ').map(function (tok, i) {
+      return i < 2 ? tok : tok.replace(/[0-9A-Za-z\u4e00-\u9fa5]/g, '*');
+    }).join(' ');
+  }
+
+  function maskText(s) {
+    if (!s || !state.masked) return s || '';
+    return String(s).replace(/[0-9A-Za-z\u4e00-\u9fa5]/g, '*');
+  }
+
+  function matchesExpectedIp(actualIp, expected) {
+    if (!actualIp || !expected) return null;
+    var a = actualIp.trim().toLowerCase();
+    var e = expected.trim().toLowerCase();
+    if (!e) return null;
+    if (a === e) return true;
+    // Allow prefix match like "131.143.150." or "131.143.150"
+    var normalizedPrefix = e.endsWith('.') || e.endsWith(':') ? e : (e.indexOf(':') >= 0 ? e + ':' : e + '.');
+    return a.indexOf(normalizedPrefix) === 0;
+  }
+
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function loadStorage(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  function saveStorage(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function fetchT(url, opt, ms) {
+    var ac = new AbortController();
+    var timer = setTimeout(function () { ac.abort(); }, ms || TIMEOUT);
+    var o = Object.assign({ cache: 'no-store', signal: ac.signal }, opt || {});
+    return fetch(url, o).finally(function () { clearTimeout(timer); });
+  }
+
+  async function warm(url, opt) {
+    try { await fetchT(url, opt, 6000); } catch (e) {}
+  }
+
+  async function probeTrace(url) {
+    await warm(url);
+    var t0 = performance.now();
+    var r = await fetchT(url);
+    var lat = Math.round(performance.now() - t0);
+    if (!r.ok) return { ok: true, limited: true, latency: lat };
+    var txt = await r.text();
+    var map = {};
+    txt.split('\n').forEach(function (line) {
+      var idx = line.indexOf('=');
+      if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+    });
+    if (!isValidIp(map.ip)) return { ok: true, limited: true, latency: lat };
+    return {
+      ok: true,
+      ip: map.ip,
+      cc: (map.loc || '').toUpperCase(),
+      region: regionLabel(map.loc),
+      detail: map.colo ? 'Cloudflare ' + map.colo : '',
+      latency: lat
+    };
+  }
+
+  async function probePing(url) {
+    await warm(url, { mode: 'no-cors' });
+    var t0 = performance.now();
+    await fetchT(url, { mode: 'no-cors' });
+    return { ok: true, pingOnly: true, latency: Math.round(performance.now() - t0) };
+  }
+
+  async function probeIdentV4() {
+    // Primary: ipinfo.io/json (fast global edge, CORS *, verifies MATCH overseas fallback)
+    var url1 = 'https://ipinfo.io/json';
+    await warm(url1);
+    var t0 = performance.now();
+    try {
+      var r = await fetchT(url1, {}, 7500);
+      var lat = Math.round(performance.now() - t0);
+      if (r.ok) {
+        var j = await r.json();
+        if (isValidIp(j.ip)) {
+          var cc = (j.country || '').toUpperCase();
+          return {
+            ok: true,
+            ip: j.ip,
+            cc: cc,
+            region: [regionLabel(cc), j.city || ''].filter(Boolean).join(' '),
+            detail: (j.org || '').replace(/^AS\d+\s+/, ''),
+            latency: lat
+          };
+        }
+      }
+    } catch (e) {}
+    // Fallback: v4.ident.me/json
+    var t1 = performance.now();
+    var r2 = await fetchT('https://v4.ident.me/json', {}, 7500);
+    var lat2 = Math.round(performance.now() - t1);
+    if (!r2.ok) throw new Error('HTTP ' + r2.status);
+    var d = await r2.json();
+    if (!isValidIp(d.ip)) return { ok: true, limited: true, latency: lat2 };
+    var cc2 = (d.cc || '').toUpperCase();
+    return {
+      ok: true,
+      ip: d.ip,
+      cc: cc2,
+      region: [regionLabel(cc2), d.city || ''].filter(Boolean).join(' '),
+      detail: d.aso || '',
+      latency: lat2
+    };
+  }
+
+  async function probeCn() {
+    var NON_MAINLAND = ['香港', '澳门', '台湾'];
+    try {
+      var t0 = performance.now();
+      var r = await fetchT('https://myip.ipip.net/json', {}, 5500);
+      var lat = Math.round(performance.now() - t0);
+      if (r.ok) {
+        var d = await r.json();
+        var loc = (d.data && d.data.location) || [];
+        var mainland = loc[0] === '中国' && NON_MAINLAND.indexOf(loc[1]) < 0;
+        if (d.data && isValidIp(d.data.ip)) {
+          return {
+            ok: true,
+            ip: d.data.ip,
+            cc: loc[0] ? (mainland ? 'CN' : 'OTHER') : '',
+            region: (mainland ? '🇨🇳 ' : '') + [loc[0], loc[1], loc[2]].filter(Boolean).join(' '),
+            detail: loc[4] || '',
+            latency: lat
+          };
+        }
+      }
+    } catch (e) {}
+    var t1 = performance.now();
+    var r2 = await fetchT('https://api-v3.speedtest.cn/ip', {}, 6500);
+    var lat2 = Math.round(performance.now() - t1);
+    if (!r2.ok) return { ok: true, limited: true, latency: lat2 };
+    var j = await r2.json();
+    var dd = j.data || {};
+    if (!isValidIp(dd.ip)) return { ok: true, limited: true, latency: lat2 };
+    var mainland2 = (dd.countryCode || '').toUpperCase() === 'CN' && NON_MAINLAND.indexOf(dd.province) < 0;
+    return {
+      ok: true,
+      ip: dd.ip,
+      cc: dd.countryCode ? (mainland2 ? 'CN' : 'OTHER') : '',
+      region: (mainland2 ? '🇨🇳 ' : '') + [dd.country, dd.province, dd.city].filter(Boolean).join(' '),
+      detail: dd.operator || dd.isp || '',
+      latency: lat2
+    };
+  }
+
+  async function lookupIpPurity(ip) {
+    // Primary: api.ipquery.io (CORS *, provides ASN, ISP, timezone, risk_score, is_vpn/proxy/tor/datacenter)
+    try {
+      var r = await fetchT('https://api.ipquery.io/' + encodeURIComponent(ip) + '?format=json', {}, 7000);
+      if (r.ok) {
+        var d = await r.json();
+        if (d && d.ip) {
+          var isp = d.isp || {};
+          var loc = d.location || {};
+          var risk = d.risk || {};
+          return {
+            source: 'ipquery.io',
+            ip: d.ip,
+            asn: isp.asn || '-',
+            isp: isp.isp || isp.org || '-',
+            org: isp.org || '',
+            cc: (loc.country_code || '').toUpperCase(),
+            city: loc.city || '',
+            state: loc.state || '',
+            country: loc.country || '',
+            timezone: loc.timezone || '',
+            riskScore: typeof risk.risk_score === 'number' ? risk.risk_score : null,
+            isVpn: !!risk.is_vpn,
+            isProxy: !!risk.is_proxy,
+            isTor: !!risk.is_tor,
+            isDatacenter: !!risk.is_datacenter,
+            isMobile: !!risk.is_mobile
+          };
+        }
+      }
+    } catch (e) {}
+
+    // Fallback: ipwho.is (CORS *)
+    try {
+      var r2 = await fetchT('https://ipwho.is/' + encodeURIComponent(ip), {}, 7000);
+      if (r2.ok) {
+        var w = await r2.json();
+        if (w && w.success !== false) {
+          var conn = w.connection || {};
+          var tz = w.timezone || {};
+          return {
+            source: 'ipwho.is',
+            ip: w.ip || ip,
+            asn: conn.asn ? 'AS' + conn.asn : '-',
+            isp: conn.isp || conn.org || '-',
+            org: conn.org || '',
+            cc: (w.country_code || '').toUpperCase(),
+            city: w.city || '',
+            state: w.region || '',
+            country: w.country || '',
+            timezone: tz.id || '',
+            riskScore: null,
+            isVpn: null,
+            isProxy: null,
+            isTor: null,
+            isDatacenter: null,
+            isMobile: null
+          };
+        }
+      }
+    } catch (e) {}
+
+    // Last fallback: ipinfo.io
+    try {
+      var r3 = await fetchT('https://ipinfo.io/' + encodeURIComponent(ip) + '/json', {}, 6000);
+      if (r3.ok) {
+        var inf = await r3.json();
+        var m = String(inf.org || '').match(/^(AS\d+)\s*(.*)$/);
+        return {
+          source: 'ipinfo.io',
+          ip: inf.ip || ip,
+          asn: m ? m[1] : '-',
+          isp: m ? (m[2] || m[1]) : (inf.org || '-'),
+          org: inf.org || '',
+          cc: (inf.country || '').toUpperCase(),
+          city: inf.city || '',
+          state: inf.region || '',
+          country: inf.country || '',
+          timezone: inf.timezone || '',
+          riskScore: null,
+          isVpn: null,
+          isProxy: null,
+          isTor: null,
+          isDatacenter: null,
+          isMobile: null
+        };
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  async function lookupIpGeoBasic(ip) {
+    try {
+      var r = await fetchT('https://ipinfo.io/' + encodeURIComponent(ip) + '/json', {}, 5500);
+      if (r.ok) {
+        var d = await r.json();
+        return {
+          cc: (d.country || '').toUpperCase(),
+          city: d.city || '',
+          org: (d.org || '').replace(/^AS\d+\s+/, '')
+        };
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  // Probe definitions
+  var AI_CHILDREN = [
+    { id: 'claude',  name: 'Claude',          host: 'claude.ai',   type: 'trace', url: 'https://claude.ai/cdn-cgi/trace' },
+    { id: 'chatgpt', name: 'ChatGPT',         host: 'chatgpt.com', type: 'trace', url: 'https://chatgpt.com/cdn-cgi/trace' },
+    { id: 'gemini',  name: 'Google / Gemini', host: 'google.com',  type: 'ping',  url: 'https://www.google.com/generate_204' }
+  ];
+
+  var RELAY_CHILDREN = [
+    { id: 'fallback', name: 'MATCH 兜底探针', host: 'ipinfo.io',       type: 'identv4' },
+    { id: 'youtube',  name: 'YouTube',       host: 'googlevideo.com', type: 'ping', url: 'https://www.googlevideo.com/generate_204' },
+    { id: 'wiki',     name: '维基百科',       host: 'wikipedia.org',   type: 'ping', url: 'https://www.wikipedia.org/static/favicon/wikipedia.ico' }
+  ];
+
+  var CN_CHILDREN = [
+    { id: 'baidu',  name: '百度',     host: 'baidu.com',    type: 'ping', url: 'https://www.baidu.com/favicon.ico' },
+    { id: 'bili',   name: '哔哩哔哩', host: 'bilibili.com', type: 'ping', url: 'https://www.bilibili.com/favicon.ico' },
+    { id: 'taobao', name: '淘宝',     host: 'taobao.com',   type: 'ping', url: 'https://www.taobao.com/favicon.ico' }
+  ];
+
+  var STUNS = [
+    { id: 'google',     name: 'Google',      host: 'stun.l.google.com:19302' },
+    { id: 'cloudflare', name: 'Cloudflare',  host: 'stun.cloudflare.com:3478' },
+    { id: 'twilio',     name: 'Twilio',      host: 'global.stun.twilio.com:3478' },
+    { id: 'miwifi',     name: '小米（国内）', host: 'stun.miwifi.com:3478' }
+  ];
+
+  function rndLabel(n) {
+    var abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    var b = new Uint8Array(n);
+    crypto.getRandomValues(b);
+    var out = '';
+    for (var i = 0; i < n; i++) out += abc[b[i] % abc.length];
+    return out;
+  }
+
+  var DNS_PROVIDERS = [
+    {
+      id: 'fastly', name: 'Fastly', host: 'fastly-analytics.com',
+      run: async function () {
+        var r = await fetchT('https://' + Date.now() + rndLabel(8) + '.u.fastly-analytics.com/debug_resolver', {}, 8000);
+        var d = await r.json();
+        var info = d.dns_resolver_info || {};
+        return { ip: info.ip, cc: (info.cc || '').toUpperCase(), org: (info.as_name || '').replace(/,\s*[A-Z]{2}$/, '') };
+      }
+    },
+    {
+      id: 'surfshark', name: 'Surfshark', host: 'surfsharkdns.com',
+      run: async function () {
+        var r = await fetchT('https://jn32' + rndLabel(9) + '.ipv4.surfsharkdns.com', {}, 8000);
+        var d = await r.json();
+        for (var k in d) { if (d[k] && d[k].IP) return { ip: d[k].IP }; }
+        return {};
+      }
+    },
+    {
+      id: 'ipleak', name: 'ipleak', host: 'ipleak.net',
+      run: async function () {
+        var r = await fetchT('https://' + rndLabel(36) + '-1.ipleak.net/dnsdetection/', {}, 8000);
+        var d = await r.json();
+        var top = null, best = -1;
+        for (var ip in (d.ip || {})) {
+          if (Number(d.ip[ip]) > best) { best = Number(d.ip[ip]); top = ip; }
+        }
+        return { ip: top };
+      }
+    },
+    {
+      id: 'bashws', name: 'bash.ws', host: 'bash.ws',
+      run: async function () {
+        var id = (await (await fetchT('https://bash.ws/id', {}, 8000)).text()).trim();
+        if (!/^[a-z0-9]{1,63}$/i.test(id)) return {};
+        try { await fetchT('https://ex.1.' + id + '.bash.ws/css/z.css', { mode: 'no-cors' }, 2500); } catch (e) {}
+        var list = await (await fetchT('https://bash.ws/dnsleak/test/' + id + '?json', {}, 8000)).json();
+        var hit = (list || []).filter(function (x) { return x && x.type === 'dns' && x.ip; })[0];
+        return hit ? { ip: hit.ip } : {};
+      }
+    }
+  ];
+
+  async function runSingleProbe(item) {
+    try {
+      if (item.type === 'trace') return await probeTrace(item.url);
+      if (item.type === 'identv4') return await probeIdentV4();
+      if (item.type === 'cn') return await probeCn();
+      return await probePing(item.url);
+    } catch (e) {
+      return { ok: false, error: e && e.name === 'AbortError' ? '超时' : '无法连接' };
+    }
+  }
+
+  function stunProbe(host) {
+    return new Promise(function (resolve) {
+      if (typeof RTCPeerConnection !== 'function') { resolve({}); return; }
+      var pc;
+      try { pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:' + host }] }); }
+      catch (e) { resolve({}); return; }
+      var done = false;
+      function fin(res) {
+        if (done) return;
+        done = true;
+        try { pc.close(); } catch (e) {}
+        resolve(res);
+      }
+      try { pc.createDataChannel('netcheck'); } catch (e) {}
+      pc.onicecandidate = function (e) {
+        if (!e.candidate) { fin({}); return; }
+        var p = e.candidate.candidate.split(' ');
+        var idx = p.indexOf('typ');
+        var typ = idx >= 0 ? p[idx + 1] : '';
+        if ((typ === 'srflx' || typ === 'prflx') && p[4] && p[4].indexOf('.local') < 0) {
+          fin({ ip: p[4] });
+        }
+      };
+      pc.createOffer()
+        .then(function (o) { return pc.setLocalDescription(o); })
+        .catch(function () { fin({}); });
+      setTimeout(function () { fin({}); }, 5000);
+    });
+  }
+
+  async function probeIPv6() {
+    var results = [];
+    // Probe 1: v6.ident.me/json
+    var p1 = (async function () {
+      try {
+        var t0 = performance.now();
+        var r = await fetchT('https://v6.ident.me/json', {}, 5500);
+        var lat = Math.round(performance.now() - t0);
+        if (!r.ok) return { id: 'identv6', name: 'ident.me IPv6', host: 'v6.ident.me', ok: false };
+        var d = await r.json();
+        if (!isValidIp(d.ip) || d.ip.indexOf(':') < 0) return { id: 'identv6', name: 'ident.me IPv6', host: 'v6.ident.me', ok: false };
+        return {
+          id: 'identv6', name: 'ident.me IPv6', host: 'v6.ident.me', ok: true,
+          ip: d.ip, cc: (d.cc || '').toUpperCase(),
+          region: [regionLabel(d.cc), d.city || ''].filter(Boolean).join(' '),
+          org: d.aso || '', latency: lat
+        };
+      } catch (e) {
+        return { id: 'identv6', name: 'ident.me IPv6', host: 'v6.ident.me', ok: false };
+      }
+    })();
+
+    // Probe 2: api6.ipify.org
+    var p2 = (async function () {
+      try {
+        var t0 = performance.now();
+        var r = await fetchT('https://api6.ipify.org?format=json', {}, 5500);
+        var lat = Math.round(performance.now() - t0);
+        if (!r.ok) return { id: 'ipifyv6', name: 'ipify IPv6', host: 'api6.ipify.org', ok: false };
+        var d = await r.json();
+        if (!isValidIp(d.ip) || d.ip.indexOf(':') < 0) return { id: 'ipifyv6', name: 'ipify IPv6', host: 'api6.ipify.org', ok: false };
+        var g = await lookupIpGeoBasic(d.ip);
+        return {
+          id: 'ipifyv6', name: 'ipify IPv6', host: 'api6.ipify.org', ok: true,
+          ip: d.ip, cc: g.cc || '',
+          region: [regionLabel(g.cc), g.city || ''].filter(Boolean).join(' '),
+          org: g.org || '', latency: lat
+        };
+      } catch (e) {
+        return { id: 'ipifyv6', name: 'ipify IPv6', host: 'api6.ipify.org', ok: false };
+      }
+    })();
+
+    results = await Promise.all([p1, p2]);
+    return results;
+  }
+
+  /* ---------- Render Helpers ---------- */
+
+  function renderChildSkeleton(containerId, items, prefix) {
+    $(containerId).innerHTML = items.map(function (it) {
+      return '<div class="row" id="row-' + prefix + it.id + '">'
+        + '<span class="dot pending" id="dot-' + prefix + it.id + '"></span>'
+        + '<div class="row-info">'
+        + '<div class="row-name">' + esc(it.name) + '<span class="row-host">' + esc(it.host) + '</span></div>'
+        + '<div class="row-sub" id="sub-' + prefix + it.id + '">等待探测…</div>'
+        + '</div>'
+        + '<span class="lat" id="lat-' + prefix + it.id + '"></span>'
+        + '</div>';
+    }).join('');
+  }
+
+  function setDot(id, cls) {
+    var el = $(id);
+    if (!el) return;
+    el.className = 'dot' + (cls ? ' ' + cls : '');
+  }
+
+  function renderRoutingCards() {
+    // 1. AI Card
+    var claude = state.routing.claude;
+    var chatgpt = state.routing.chatgpt;
+    var gemini = state.routing.gemini;
+    var ai = state.aiExit;
+
+    if (ai && ai.ip) {
+      $('ip-ai').textContent = maskIp(ai.ip);
+      var geoParts = [ai.region, ai.detail].filter(Boolean).join(' · ');
+      $('geo-ai').textContent = maskGeo(geoParts);
+      $('lat-ai').textContent = ai.latency != null ? ai.latency + 'ms' : '';
+      $('lat-ai').className = 'lat ' + (ai.latency != null ? latCls(ai.latency) : '');
+    } else if (claude || chatgpt) {
+      $('ip-ai').textContent = (gemini && gemini.ok) ? '出口读取受限' : '连接失败';
+      $('geo-ai').textContent = '';
+      $('lat-ai').textContent = '';
+    }
+
+    // AI children
+    AI_CHILDREN.forEach(function (item) {
+      var r = state.routing[item.id];
+      var subEl = $('sub-r-' + item.id);
+      var latEl = $('lat-r-' + item.id);
+      if (!r) return;
+      if (!r.ok) {
+        setDot('dot-r-' + item.id, 'danger');
+        subEl.innerHTML = '<span class="badge danger">✕ ' + esc(r.error || '失败') + '</span>';
+        latEl.textContent = '';
+        return;
+      }
+      latEl.textContent = r.latency + 'ms';
+      latEl.className = 'lat ' + latCls(r.latency);
+      if (item.type === 'trace' && r.ip) {
+        var consistent = true;
+        if (claude && claude.ip && chatgpt && chatgpt.ip) {
+          consistent = lineKey(claude.ip) === lineKey(chatgpt.ip);
+        }
+        var expMatch = matchesExpectedIp(r.ip, state.expectedIp);
+        var isCn = r.cc === 'CN';
+        var badgeHtml = '';
+        var dotCls = 'ok';
+        if (isCn) {
+          badgeHtml = '<span class="badge danger">走国内直连</span>';
+          dotCls = 'danger';
+        } else if (expMatch === false) {
+          badgeHtml = '<span class="badge danger">偏离预期 IP</span>';
+          dotCls = 'danger';
+        } else if (!consistent) {
+          badgeHtml = '<span class="badge warn">与其他 AI 不一致</span>';
+          dotCls = 'warn';
+        } else {
+          badgeHtml = '<span class="badge ok">' + (expMatch === true ? '✓ 匹配锁定' : '✓ 出口正常') + '</span>';
+          dotCls = 'ok';
+        }
+        setDot('dot-r-' + item.id, dotCls);
+        subEl.innerHTML = '<span class="row-ip">' + esc(maskIp(r.ip)) + '</span>' + badgeHtml;
+      } else {
+        setDot('dot-r-' + item.id, 'ok');
+        subEl.innerHTML = '<span class="badge ok">已连通</span>';
+      }
+    });
+
+    // 2. Relay Card
+    var relay = state.relayExit;
+    if (relay && relay.ip) {
+      $('ip-relay').textContent = maskIp(relay.ip);
+      var rGeo = [relay.region, relay.detail].filter(Boolean).join(' · ');
+      $('geo-relay').textContent = maskGeo(rGeo);
+      $('lat-relay').textContent = relay.latency != null ? relay.latency + 'ms' : '';
+      $('lat-relay').className = 'lat ' + (relay.latency != null ? latCls(relay.latency) : '');
+    } else if (state.routing.relay) {
+      $('ip-relay').textContent = '连接失败';
+      $('geo-relay').textContent = '';
+      $('lat-relay').textContent = '';
+    }
+
+    RELAY_CHILDREN.forEach(function (item) {
+      var r = state.routing[item.id];
+      var subEl = $('sub-r-' + item.id);
+      var latEl = $('lat-r-' + item.id);
+      if (!r) return;
+      if (!r.ok) {
+        setDot('dot-r-' + item.id, 'danger');
+        subEl.innerHTML = '<span class="badge danger">✕ ' + esc(r.error || '失败') + '</span>';
+        latEl.textContent = '';
+        return;
+      }
+      latEl.textContent = r.latency + 'ms';
+      latEl.className = 'lat ' + latCls(r.latency);
+      if (item.id === 'fallback' && r.ip) {
+        var isCnFb = r.cc === 'CN';
+        var sameAi = ai && ai.ip && lineKey(r.ip) === lineKey(ai.ip);
+        var bHtml = isCnFb
+          ? '<span class="badge danger">⚠ 兜底走了直连</span>'
+          : sameAi
+            ? '<span class="badge info">走住宅 IP</span>'
+            : '<span class="badge ok">✓ 走中转兜底</span>';
+        setDot('dot-r-' + item.id, isCnFb ? 'danger' : 'blue');
+        subEl.innerHTML = '<span class="row-ip">' + esc(maskIp(r.ip)) + '</span>' + bHtml;
+      } else {
+        setDot('dot-r-' + item.id, 'blue');
+        subEl.innerHTML = '<span class="badge info">已连通</span>';
+      }
+    });
+
+    // 3. CN Direct Card
+    var cn = state.cnExit;
+    if (cn && cn.ip) {
+      $('ip-cn').textContent = maskIp(cn.ip);
+      var cGeo = [cn.region, cn.detail].filter(Boolean).join(' · ');
+      $('geo-cn').textContent = maskGeo(cGeo);
+      $('lat-cn').textContent = cn.latency != null ? cn.latency + 'ms' : '';
+      $('lat-cn').className = 'lat ' + (cn.latency != null ? latCls(cn.latency) : '');
+    } else if (state.routing.cn) {
+      $('ip-cn').textContent = '连接失败';
+      $('geo-cn').textContent = '';
+      $('lat-cn').textContent = '';
+    }
+
+    CN_CHILDREN.forEach(function (item) {
+      var r = state.routing[item.id];
+      var subEl = $('sub-r-' + item.id);
+      var latEl = $('lat-r-' + item.id);
+      if (!r) return;
+      if (!r.ok) {
+        setDot('dot-r-' + item.id, 'danger');
+        subEl.innerHTML = '<span class="badge danger">✕ ' + esc(r.error || '失败') + '</span>';
+        latEl.textContent = '';
+        return;
+      }
+      latEl.textContent = r.latency + 'ms';
+      latEl.className = 'lat ' + latCls(r.latency);
+      setDot('dot-r-' + item.id, 'purple');
+      subEl.innerHTML = '<span class="badge ok">已连通</span>';
+    });
+  }
+
+  function evaluateVerdict() {
+    var claude = state.routing.claude;
+    var chatgpt = state.routing.chatgpt;
+    var gemini = state.routing.gemini;
+    var relay = state.relayExit;
+    var fb = state.routing.fallback;
+    var cn = state.cnExit;
+    var ai = state.aiExit;
+
+    var aiK = exitKey(ai);
+    var relayK = exitKey(relay);
+    var fbK = exitKey(fb);
+    var cnK = exitKey(cn);
+
+    var aiOk = [claude, chatgpt, gemini].some(function (r) { return r && r.ok; });
+    var relayOk = [state.routing.fallback, state.routing.youtube, state.routing.wiki].some(function (r) { return r && r.ok; });
+
+    var noProxy = (ai && ai.cc === 'CN') || (!ai && !aiOk && relay && relay.cc === 'CN');
+    var cnProxied = cn && cn.cc && cn.cc !== 'CN';
+    var aiMismatch = !!(claude && claude.ip && chatgpt && chatgpt.ip && lineKey(claude.ip) !== lineKey(chatgpt.ip));
+    var expCheck = (ai && ai.ip && state.expectedIp) ? matchesExpectedIp(ai.ip, state.expectedIp) : null;
+    var fallbackLeaked = !!(fb && fb.ip && fb.cc === 'CN');
+    var rulesetDown = !!(relayK && cnK && relayK === cnK && aiK && aiK !== relayK);
+    var aiDown = !ai && !aiOk && (relayK || relayOk) && cnK;
+    var lockAllOverseas = !!(aiK && relayK && aiK === relayK && cnK && aiK !== cnK && !cnProxied);
+
+    var level = 'ok';
+    var text = '';
+    var alerts = [];
+
+    // Card-level notes & dots
+    var noteAi = $('note-ai');
+    var noteRelay = $('note-relay');
+    var noteCn = $('note-cn');
+
+    if (!ai && !relay && !cn) {
+      level = 'danger';
+      text = '✕ 检测失败：所有出口均无响应，请检查网络或 Clash 内核状态';
+      setDot('dot-ai', 'danger'); setDot('dot-relay', 'danger'); setDot('dot-cn', 'danger');
+    } else if (noProxy) {
+      level = 'danger';
+      text = '✕ 未检测到代理：AI 站点正在走国内直连，请先开启 Clash / 小火箭';
+      setDot('dot-ai', 'danger');
+      noteAi.className = 'note-line danger';
+      noteAi.textContent = '⚠ 走国内出口，切勿在当前状态登录 AI 账号';
+    } else if (expCheck === false) {
+      level = 'danger';
+      text = '⚠ 住宅 IP 漂移告警：当前 AI 出口与你锁定的预期 IP 不一致！';
+      setDot('dot-ai', 'danger');
+      noteAi.className = 'note-line danger';
+      noteAi.textContent = '⚠ 当前 ' + maskIp(ai.ip) + ' ≠ 预期 ' + maskIp(state.expectedIp);
+    } else if (aiDown) {
+      level = 'danger';
+      text = '⚠ 静态住宅 IP 出口不可达，但日常中转正常（检查住宅代理有效期 / 前置高位端口转发）';
+      setDot('dot-ai', 'danger');
+      noteAi.className = 'note-line danger';
+      noteAi.textContent = '✕ 住宅节点未连通，请检查 SOCKS5 配置或中转节点';
+    } else if (aiMismatch) {
+      level = 'warn';
+      text = '⚠ AI 站点分流不一致：Claude 与 ChatGPT 走了不同的出口 IP';
+      setDot('dot-ai', 'warn');
+      noteAi.className = 'note-line warn';
+      noteAi.textContent = '⚠ 请检查 proxyRules，确保两站点命中同一静态住宅组';
+    } else if (cnProxied) {
+      level = 'warn';
+      text = '⚠ 国内网站未直连（可能处于全局模式），建议切回「规则」模式';
+      setDot('dot-cn', 'warn');
+      noteCn.className = 'note-line warn';
+      noteCn.textContent = '⚠ 国内探针出口在境外，请检查客户端代理模式';
+    } else if (rulesetDown || fallbackLeaked) {
+      level = 'warn';
+      text = '⚠ 海外中转或 MATCH 兜底异常：部分未收录境外域名落回了国内直连';
+      setDot('dot-relay', 'warn');
+      noteRelay.className = 'note-line warn';
+      noteRelay.textContent = '⚠ 请检查 RULE-SET 与 MATCH 兜底规则是否指向日常上网组';
+    } else if (lockAllOverseas) {
+      level = 'ok';
+      text = '✓ 海外统一走静态住宅 IP，国内正常直连';
+      setDot('dot-ai', 'ok'); setDot('dot-relay', 'blue'); setDot('dot-cn', 'purple');
+      noteAi.className = 'note-line ok';
+      noteAi.textContent = expCheck === true ? '✓ 已命中锁定住宅 IP，Claude / ChatGPT 一致' : '✓ 静态住宅出口正常';
+      noteRelay.className = 'note-line ok';
+      noteRelay.textContent = '✓ 当前与住宅 IP 同出口（锁定境外模式）';
+      noteCn.className = 'note-line ok';
+      noteCn.textContent = '✓ 国内直连，不消耗代理流量';
+    } else if (aiK && relayK && aiK !== relayK && cnK) {
+      level = 'ok';
+      text = '✓ 三段分流完全正常：AI 走静态住宅 IP · 日常与 MATCH 兜底走中转 · 国内直连';
+      setDot('dot-ai', 'ok'); setDot('dot-relay', 'blue'); setDot('dot-cn', 'purple');
+      noteAi.className = 'note-line ok';
+      noteAi.textContent = expCheck === true
+        ? '✓ 精确匹配锁定住宅 IP，AI 出口稳定'
+        : '✓ 独立于中转出口，Claude 与 ChatGPT 出口一致';
+      noteRelay.className = 'note-line ok';
+      noteRelay.textContent = '✓ 日常上网与 MATCH 兜底均经中转，不耗住宅流量';
+      noteCn.className = 'note-line ok';
+      noteCn.textContent = '✓ 国内直连生效，延迟最低';
+    } else {
+      level = 'warn';
+      text = '⚠ 部分出口读取不完整，请查看下方各卡片明细或点「重新检测」';
+    }
+
+    // Fill card dots/notes for healthy cards even when another card warned
+    if (ai && ai.ip && ai.cc !== 'CN' && expCheck !== false && !aiMismatch) {
+      setDot('dot-ai', 'ok');
+      if (!noteAi.textContent) {
+        noteAi.className = 'note-line ok';
+        noteAi.textContent = expCheck === true ? '✓ 精确匹配锁定住宅 IP' : '✓ 静态住宅出口正常';
+      }
+    }
+    if (relay && relay.ip && relay.cc !== 'CN' && !rulesetDown && !fallbackLeaked) {
+      setDot('dot-relay', 'blue');
+      if (!noteRelay.textContent) {
+        noteRelay.className = 'note-line ok';
+        noteRelay.textContent = '✓ 日常上网与兜底经中转正常';
+      }
+    }
+    if (cn && cn.ip && !cnProxied) {
+      setDot('dot-cn', 'purple');
+      if (!noteCn.textContent) {
+        noteCn.className = 'note-line ok';
+        noteCn.textContent = '✓ 国内直连正常';
+      }
+    }
+
+    // Aggregate status chips
+    if (expCheck === true) alerts.push({ cls: 'ok', text: '✓ 住宅 IP 锁定一致' });
+    if (expCheck === false) alerts.push({ cls: 'danger', text: '✕ 住宅 IP 已漂移' });
+    if (claude && claude.ip && chatgpt && chatgpt.ip) {
+      alerts.push(aiMismatch
+        ? { cls: 'warn', text: '⚠ Claude / ChatGPT 出口不同' }
+        : { cls: 'ok', text: '✓ Claude & ChatGPT 同出口' });
+    }
+    if (fb && fb.ip) {
+      alerts.push(fallbackLeaked
+        ? { cls: 'danger', text: '✕ MATCH 兜底泄露直连' }
+        : { cls: 'ok', text: '✓ MATCH 兜底安全' });
+    }
+    if (state.dns) {
+      if (state.dns.leak) {
+        alerts.push({ cls: 'danger', text: '⚠ 检测到 DNS 泄露' });
+        if (level === 'ok') level = 'warn';
+      } else if (state.dns.anyIp) {
+        alerts.push({ cls: 'ok', text: '✓ DNS 无泄露' });
+      }
+    }
+    if (state.webrtc) {
+      if (state.webrtc.leak) {
+        alerts.push({ cls: 'danger', text: '⚠ 检测到 WebRTC 泄露' });
+        if (level === 'ok') level = 'warn';
+      } else {
+        alerts.push({ cls: 'ok', text: '✓ WebRTC 无泄露' });
+      }
+    }
+    if (state.ipv6) {
+      if (state.ipv6.leak) {
+        alerts.push({ cls: 'danger', text: '⚠ 检测到国内 IPv6 泄露' });
+        if (level === 'ok') level = 'warn';
+      } else {
+        alerts.push({ cls: 'ok', text: state.ipv6.anyV6 ? '✓ IPv6 经代理无泄露' : '✓ 未暴露 IPv6' });
+      }
+    }
+
+    state.verdictSummary = { level: level, text: text, alerts: alerts };
+    var box = $('verdictBox');
+    box.className = 'verdict ' + level;
+    $('verdictText').textContent = text;
+    $('verdictTime').textContent = state.lastTimestamp ? '检测于 ' + state.lastTimestamp : '';
+    $('verdictAlerts').innerHTML = alerts.map(function (a) {
+      return '<span class="alert-chip ' + a.cls + '">' + esc(a.text) + '</span>';
+    }).join('');
+  }
+
+  function renderPurityAndEnv() {
+    var p = state.purity;
+    var browserTz = '';
+    try { browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var browserLang = (navigator.languages && navigator.languages.length ? navigator.languages.slice(0, 2).join(', ') : navigator.language) || '-';
+    $('e-tz').textContent = browserTz || '-';
+    $('e-lang').textContent = browserLang;
+
+    if (!p) {
+      setDot('dot-purity', state.aiExit && state.aiExit.ip ? 'warn' : '');
+      $('purity-score-badge').textContent = state.aiExit && state.aiExit.ip ? '查询超时' : '等待出口 IP';
+      $('purity-score-badge').className = 'badge';
+      $('p-asn').textContent = '-';
+      $('p-isp').textContent = '-';
+      $('p-loc').textContent = '-';
+      $('p-tz').textContent = '-';
+      $('purity-badges').innerHTML = '';
+      if (state.aiExit && state.aiExit.ip) {
+        renderPurityLinks(state.aiExit.ip);
+      }
+      return;
+    }
+
+    $('p-asn').textContent = p.asn || '-';
+    $('p-isp').textContent = state.masked ? maskText(p.isp) : (p.isp || '-');
+    var locStr = [regionLabel(p.cc), p.state, p.city].filter(Boolean).join(' ');
+    $('p-loc').textContent = maskGeo(locStr) || '-';
+    $('p-tz').textContent = p.timezone || '-';
+
+    // Badges
+    var badges = [];
+    var hasHighRisk = p.isVpn || p.isProxy || p.isTor || (p.riskScore != null && p.riskScore >= 50);
+    if (p.riskScore != null) {
+      var sCls = p.riskScore <= 20 ? 'ok' : p.riskScore < 50 ? 'warn' : 'danger';
+      badges.push({ cls: sCls, text: '风险分 ' + p.riskScore + '/100' });
+      $('purity-score-badge').textContent = '风险分 ' + p.riskScore;
+      $('purity-score-badge').className = 'badge ' + sCls;
+    } else {
+      $('purity-score-badge').textContent = '数据来源 ' + p.source;
+      $('purity-score-badge').className = 'badge info';
+    }
+
+    if (p.isVpn !== null) badges.push({ cls: p.isVpn ? 'danger' : 'ok', text: p.isVpn ? 'VPN: 是' : 'VPN: 否' });
+    if (p.isProxy !== null) badges.push({ cls: p.isProxy ? 'danger' : 'ok', text: p.isProxy ? '公开代理: 是' : '公开代理: 否' });
+    if (p.isTor !== null) badges.push({ cls: p.isTor ? 'danger' : 'ok', text: p.isTor ? 'Tor: 是' : 'Tor: 否' });
+    if (p.isDatacenter !== null) {
+      badges.push({
+        cls: p.isDatacenter ? 'info' : 'ok',
+        text: p.isDatacenter ? '第三方库标签: 机房/ISP 段' : '第三方库标签: 纯住宅宽带'
+      });
+    }
+    if (p.isMobile) badges.push({ cls: 'info', text: '移动网络' });
+
+    $('purity-badges').innerHTML = badges.map(function (b) {
+      return '<span class="badge ' + b.cls + '">' + esc(b.text) + '</span>';
+    }).join('');
+
+    setDot('dot-purity', hasHighRisk ? 'danger' : 'ok');
+    $('note-purity').className = 'note-line ' + (hasHighRisk ? 'warn' : 'ok');
+    $('note-purity').textContent = hasHighRisk
+      ? '⚠ 第三方风控库存在高风险标记，建议点下方工具复核后决定是否换 IP'
+      : '✓ 风险标记正常（数据来自 ' + p.source + '，ISP 型静态住宅偶尔被标为机房段属常见现象）';
+
+    renderPurityLinks(p.ip);
+
+    // Environment consistency check
+    var envBadge = $('env-badge');
+    var noteEnv = $('note-env');
+    if (p.timezone && browserTz) {
+      var tzMatch = p.timezone === browserTz;
+      if (tzMatch) {
+        setDot('dot-env', 'ok');
+        envBadge.textContent = '时区一致';
+        envBadge.className = 'badge ok';
+        noteEnv.className = 'note-line ok';
+        noteEnv.textContent = '✓ 浏览器时区与住宅 IP 地区完全一致';
+      } else {
+        setDot('dot-env', 'warn');
+        envBadge.textContent = '时区差异';
+        envBadge.className = 'badge warn';
+        noteEnv.className = 'note-line';
+        noteEnv.textContent = '提示：浏览器为 ' + browserTz + '，住宅 IP 为 ' + p.timezone + '（日常使用无碍，敏感注册可留意）';
+      }
+    }
+  }
+
+  function renderPurityLinks(ip) {
+    if (!ip) return;
+    if (state.masked) {
+      $('purity-links').innerHTML = '<span style="color: var(--text-dim);">深度复核：</span><span class="badge">已开启隐私打码（关闭打码可一键跳转外部查询）</span>';
+      return;
+    }
+    var q = encodeURIComponent(ip);
+    $('purity-links').innerHTML = '<span style="color: var(--text-dim);">深度复核：</span>'
+      + '<a href="https://ping0.cc/ip/' + q + '" target="_blank" rel="noopener">Ping0.cc ↗</a>'
+      + '<a href="https://scamalytics.com/ip/' + q + '" target="_blank" rel="noopener">Scamalytics ↗</a>'
+      + '<a href="https://ipinfo.io/' + q + '" target="_blank" rel="noopener">IPinfo ↗</a>';
+  }
+
+  function renderDnsCard() {
+    var d = state.dns;
+    if (!d) return;
+    var someAnswered = DNS_PROVIDERS.some(function (p) { return isValidIp(d.results[p.id] && d.results[p.id].ip); });
+    DNS_PROVIDERS.forEach(function (p) {
+      var r = d.results[p.id] || {};
+      var subEl = $('sub-dns-' + p.id);
+      if (!isValidIp(r.ip)) {
+        if (someAnswered) {
+          setDot('dot-dns-' + p.id, 'ok');
+          subEl.innerHTML = '<span class="badge ok">单节点无响应（其余已确认正常）</span>';
+        } else {
+          setDot('dot-dns-' + p.id, '');
+          subEl.innerHTML = '<span class="badge">未返回结果</span>';
+        }
+        return;
+      }
+      var leak = r.cc === 'CN';
+      setDot('dot-dns-' + p.id, leak ? 'danger' : 'ok');
+      var geo = [r.cc ? regionLabel(r.cc) : '', r.org || ''].filter(Boolean).join(' · ');
+      subEl.innerHTML = '<span class="row-ip">' + esc(r.ip) + '</span>'
+        + '<span class="badge ' + (leak ? 'danger' : 'ok') + '">' + (leak ? '⚠ 国内 DNS' : '远端 DNS') + '</span>'
+        + (geo ? '<span>' + esc(geo) + '</span>' : '');
+    });
+
+    var badge = $('badge-dns');
+    var note = $('note-dns');
+    if (d.leak) {
+      setDot('dot-dns', 'danger');
+      badge.textContent = '存在泄露'; badge.className = 'badge danger';
+      note.className = 'note-line danger';
+      note.textContent = '⚠ 检测到国内 DNS 解析境外随机域名，请检查 Clash DNS 与 TUN 设置';
+    } else if (d.anyIp) {
+      setDot('dot-dns', 'ok');
+      badge.textContent = '无泄露'; badge.className = 'badge ok';
+      note.className = 'note-line ok';
+      note.textContent = '✓ 境外域名均由远端 DNS 解析，未被本地运营商接管';
+    } else {
+      setDot('dot-dns', 'warn');
+      badge.textContent = '无响应'; badge.className = 'badge warn';
+      note.className = 'note-line warn';
+      note.textContent = '检测服务暂未响应，可点击「重新检测」重试';
+    }
+  }
+
+  function renderWebRTCCard() {
+    var w = state.webrtc;
+    if (!w) return;
+    var badge = $('badge-webrtc');
+    var note = $('note-webrtc');
+    if (w.unsupported) {
+      setDot('dot-webrtc', 'ok');
+      badge.textContent = '浏览器已禁用'; badge.className = 'badge ok';
+      note.className = 'note-line ok';
+      note.textContent = '✓ 当前浏览器不支持或已禁用 WebRTC，不会泄露 IP';
+      return;
+    }
+
+    STUNS.forEach(function (s) {
+      var r = w.results[s.id] || {};
+      var subEl = $('sub-wr-' + s.id);
+      if (!r.ip) {
+        setDot('dot-wr-' + s.id, 'ok');
+        subEl.innerHTML = '<span class="badge ok">未返回公网 IP（安全）</span>';
+        return;
+      }
+      var isLeak = r.line === 'local';
+      var lblMap = {
+        ai: { t: '走静态住宅 IP', c: 'ok' },
+        relay: { t: '走中转出口', c: 'info' },
+        proxy: { t: '走代理出口' + (r.cc && !state.masked ? ' (' + regionLabel(r.cc) + ')' : ''), c: 'ok' },
+        local: { t: '⚠ 暴露本地直连 IP', c: 'danger' },
+        unknown: { t: '归属未知', c: 'warn' }
+      };
+      var lbl = lblMap[r.line] || lblMap.unknown;
+      setDot('dot-wr-' + s.id, isLeak ? 'danger' : (r.line === 'relay' ? 'blue' : 'ok'));
+      subEl.innerHTML = '<span class="row-ip">' + esc(maskIp(r.ip)) + '</span>'
+        + '<span class="badge ' + lbl.c + '">' + esc(lbl.t) + '</span>';
+    });
+
+    if (w.leak) {
+      setDot('dot-webrtc', 'danger');
+      badge.textContent = '存在泄露'; badge.className = 'badge danger';
+      note.className = 'note-line danger';
+      note.textContent = '⚠ 实时 UDP 连接绕过代理暴露了国内 IP，请确认 Clash TUN 模式已开启';
+    } else {
+      setDot('dot-webrtc', 'ok');
+      badge.textContent = '无泄露'; badge.className = 'badge ok';
+      note.className = 'note-line ok';
+      note.textContent = w.anyIp
+        ? '✓ STUN 连接均按代理规则走，未暴露本地真实 IP'
+        : '✓ STUN 未返回真实公网地址，网站无法借 WebRTC 获取你的 IP';
+    }
+  }
+
+  function renderIPv6Card() {
+    var v6 = state.ipv6;
+    if (!v6) return;
+    v6.results.forEach(function (r) {
+      var subEl = $('sub-v6-' + r.id);
+      var latEl = $('lat-v6-' + r.id);
+      if (!r.ok || !r.ip) {
+        setDot('dot-v6-' + r.id, 'ok');
+        subEl.innerHTML = '<span class="badge ok">无 IPv6 出口（安全）</span>';
+        latEl.textContent = '';
+        return;
+      }
+      var isLeak = r.cc === 'CN';
+      setDot('dot-v6-' + r.id, isLeak ? 'danger' : 'blue');
+      latEl.textContent = r.latency + 'ms';
+      latEl.className = 'lat ' + latCls(r.latency);
+      var geo = [r.region, r.org].filter(Boolean).join(' · ');
+      subEl.innerHTML = '<span class="row-ip">' + esc(maskIp(r.ip)) + '</span>'
+        + '<span class="badge ' + (isLeak ? 'danger' : 'info') + '">' + (isLeak ? '⚠ 本地 IPv6 泄露' : '代理 IPv6') + '</span>'
+        + (geo ? '<span>' + esc(maskGeo(geo)) + '</span>' : '');
+    });
+
+    var badge = $('badge-ipv6');
+    var note = $('note-ipv6');
+    if (v6.leak) {
+      setDot('dot-ipv6', 'danger');
+      badge.textContent = '存在泄露'; badge.className = 'badge danger';
+      note.className = 'note-line danger';
+      note.textContent = '⚠ 本地宽带 IPv6 绕过代理直连境外！建议关闭系统/网卡 IPv6 或启用 TUN 接管';
+    } else if (v6.anyV6) {
+      setDot('dot-ipv6', 'ok');
+      badge.textContent = '经代理安全'; badge.className = 'badge ok';
+      note.className = 'note-line ok';
+      note.textContent = '✓ IPv6 流量已由海外代理出口承载，未泄露国内宽带 IPv6';
+    } else {
+      setDot('dot-ipv6', 'ok');
+      badge.textContent = '无泄露'; badge.className = 'badge ok';
+      note.className = 'note-line ok';
+      note.textContent = '✓ 未探测到海外 IPv6 出口，不存在双栈 IPv6 泄露风险';
+    }
+  }
+
+  /* ---------- Custom Probes ---------- */
+
+  function loadCustomProbes() {
+    try {
+      var raw = loadStorage(KEYS.CUSTOM_PROBES, '[]');
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        state.customProbes = arr.filter(function (x) { return x && x.host; });
+      }
+    } catch (e) {
+      state.customProbes = [];
+    }
+  }
+
+  function saveCustomProbes() {
+    saveStorage(KEYS.CUSTOM_PROBES, JSON.stringify(state.customProbes));
+  }
+
+  function renderCustomProbes() {
+    var box = $('rows-custom');
+    if (!state.customProbes.length) {
+      box.innerHTML = '<div class="empty-hint">可随时添加你常用的站点（如 apple.com、x.com、cursor.com）一起探测，仅保存在本机浏览器。</div>';
+      return;
+    }
+    box.innerHTML = state.customProbes.map(function (p, idx) {
+      var r = state.customResults[p.id];
+      var dotCls = !r ? 'pending' : (!r.ok ? 'danger' : (r.ip && r.cc === 'CN' ? 'warn' : 'ok'));
+      var subHtml = '等待检测…';
+      var latHtml = '';
+      var latClass = 'lat';
+      if (r) {
+        if (!r.ok) {
+          subHtml = '<span class="badge danger">✕ ' + esc(r.error || '失败') + '</span>';
+        } else {
+          latHtml = r.latency + 'ms';
+          latClass = 'lat ' + latCls(r.latency);
+          if (r.ip) {
+            var tag = '出口 IP';
+            var tagCls = 'info';
+            if (state.aiExit && state.aiExit.ip && lineKey(r.ip) === lineKey(state.aiExit.ip)) {
+              tag = '走住宅 IP'; tagCls = 'ok';
+            } else if (state.relayExit && state.relayExit.ip && lineKey(r.ip) === lineKey(state.relayExit.ip)) {
+              tag = '走中转'; tagCls = 'info';
+            } else if (r.cc === 'CN') {
+              tag = '走国内直连'; tagCls = 'warn';
+            }
+            subHtml = '<span class="row-ip">' + esc(maskIp(r.ip)) + '</span><span class="badge ' + tagCls + '">' + tag + '</span>';
+          } else {
+            subHtml = '<span class="badge ok">已连通</span>';
+          }
+        }
+      }
+      return '<div class="row">'
+        + '<span class="dot ' + dotCls + '"></span>'
+        + '<div class="row-info">'
+        + '<div class="row-name">' + esc(p.host) + '<span class="row-host">' + (p.mode === 'trace' ? 'CF Trace' : 'Ping') + '</span></div>'
+        + '<div class="row-sub">' + subHtml + '</div>'
+        + '</div>'
+        + '<span class="' + latClass + '">' + latHtml + '</span>'
+        + '<button class="del-btn" type="button" data-del-idx="' + idx + '" title="移除">×</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  async function runCustomProbes(seq) {
+    if (!state.customProbes.length) return;
+    await Promise.all(state.customProbes.map(async function (p) {
+      var target = p.mode === 'trace'
+        ? { type: 'trace', url: 'https://' + p.host + '/cdn-cgi/trace' }
+        : { type: 'ping', url: 'https://' + p.host + '/favicon.ico' };
+      var res = await runSingleProbe(target);
+      if (seq !== state.runSeq) return;
+      state.customResults[p.id] = res;
+      renderCustomProbes();
+    }));
+  }
+
+  /* ---------- Main Check Flow ---------- */
+
+  async function runAllChecks() {
+    if (state.running) return;
+    state.running = true;
+    var seq = ++state.runSeq;
+
+    var runBtn = $('runBtn');
+    runBtn.disabled = true;
+    runBtn.textContent = '检测中…';
+
+    state.routing = {};
+    state.aiExit = null;
+    state.relayExit = null;
+    state.cnExit = null;
+    state.purity = null;
+    state.dns = null;
+    state.webrtc = null;
+    state.ipv6 = null;
+    state.customResults = {};
+
+    // Reset UI skeletons
+    $('verdictBox').className = 'verdict';
+    $('verdictText').textContent = '正在并行探测各条分流线路与防泄露项…';
+    $('verdictAlerts').innerHTML = '';
+
+    ['ai', 'relay', 'cn'].forEach(function (k) {
+      setDot('dot-' + k, 'pending');
+      $('ip-' + k).textContent = '检测中…';
+      $('geo-' + k).textContent = '';
+      $('note-' + k).textContent = '';
+      $('note-' + k).className = 'note-line';
+      $('lat-' + k).textContent = '';
+    });
+
+    setDot('dot-purity', 'pending');
+    $('purity-score-badge').textContent = '检测中';
+    $('purity-score-badge').className = 'badge';
+    $('note-purity').className = 'note-line';
+    $('note-purity').textContent = '等待 AI 出口 IP 返回…';
+
+    setDot('dot-dns', 'pending'); $('badge-dns').textContent = '检测中'; $('badge-dns').className = 'badge';
+    setDot('dot-webrtc', 'pending'); $('badge-webrtc').textContent = '检测中'; $('badge-webrtc').className = 'badge';
+    setDot('dot-ipv6', 'pending'); $('badge-ipv6').textContent = '检测中'; $('badge-ipv6').className = 'badge';
+
+    renderChildSkeleton('rows-ai', AI_CHILDREN, 'r-');
+    renderChildSkeleton('rows-relay', RELAY_CHILDREN, 'r-');
+    renderChildSkeleton('rows-cn', CN_CHILDREN, 'r-');
+    renderChildSkeleton('rows-dns', DNS_PROVIDERS, 'dns-');
+    renderChildSkeleton('rows-webrtc', STUNS, 'wr-');
+    renderChildSkeleton('rows-ipv6', [
+      { id: 'identv6', name: 'ident.me IPv6', host: 'v6.ident.me' },
+      { id: 'ipifyv6', name: 'ipify IPv6', host: 'api6.ipify.org' }
+    ], 'v6-');
+    renderCustomProbes();
+
+    // Stage 1: Routing probes in parallel
+    var allRouting = []
+      .concat(AI_CHILDREN)
+      .concat([{ id: 'relay', type: 'trace', url: 'https://api.ipify.org/cdn-cgi/trace' }])
+      .concat(RELAY_CHILDREN)
+      .concat([{ id: 'cn', type: 'cn' }])
+      .concat(CN_CHILDREN);
+
+    await Promise.all(allRouting.map(async function (item) {
+      var res = await runSingleProbe(item);
+      if (seq !== state.runSeq) return;
+      state.routing[item.id] = res;
+    }));
+    if (seq !== state.runSeq) return;
+
+    // Derive primary exits
+    var claude = state.routing.claude;
+    var chatgpt = state.routing.chatgpt;
+    state.aiExit = (claude && claude.ip) ? Object.assign({}, claude)
+      : (chatgpt && chatgpt.ip) ? Object.assign({}, chatgpt) : null;
+
+    var rTrace = state.routing.relay;
+    var rFb = state.routing.fallback;
+    if (rTrace && rTrace.ip) {
+      state.relayExit = Object.assign({}, rTrace);
+      // Enrich relay detail with fallback city/org if same exit
+      if (rFb && rFb.ip && lineKey(rFb.ip) === lineKey(rTrace.ip)) {
+        if (rFb.region) state.relayExit.region = rFb.region;
+        if (rFb.detail) state.relayExit.detail = rFb.detail;
+      }
+    } else if (rFb && rFb.ip) {
+      state.relayExit = Object.assign({}, rFb);
+    }
+
+    state.cnExit = (state.routing.cn && state.routing.cn.ip) ? Object.assign({}, state.routing.cn) : null;
+    state.lastTimestamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+    renderRoutingCards();
+    evaluateVerdict();
+
+    // Stage 2: Parallel deep checks (Purity + DNS + WebRTC + IPv6 + Custom)
+    var purityTask = (async function () {
+      if (state.aiExit && state.aiExit.ip) {
+        var info = await lookupIpPurity(state.aiExit.ip);
+        if (seq !== state.runSeq) return;
+        state.purity = info;
+        // Enrich AI card header with city & ISP if available
+        if (info) {
+          var richGeo = [regionLabel(info.cc), info.city].filter(Boolean).join(' ');
+          if (richGeo) state.aiExit.region = richGeo;
+          if (info.isp && info.isp !== '-') state.aiExit.detail = info.isp;
+          renderRoutingCards();
+        }
+      }
+      renderPurityAndEnv();
+    })();
+
+    var dnsTask = (async function () {
+      var results = {};
+      var anyIp = false, anyLeak = false;
+      await Promise.all(DNS_PROVIDERS.map(async function (p) {
+        var r = {};
+        try { r = (await p.run()) || {}; } catch (e) {}
+        if (isValidIp(r.ip) && !r.cc) {
+          var g = await lookupIpGeoBasic(r.ip);
+          r.cc = g.cc;
+          r.org = r.org || g.org;
+        }
+        if (isValidIp(r.ip)) {
+          anyIp = true;
+          if (r.cc === 'CN') anyLeak = true;
+        }
+        results[p.id] = r;
+      }));
+      if (seq !== state.runSeq) return;
+      state.dns = { results: results, anyIp: anyIp, leak: anyLeak };
+      renderDnsCard();
+      evaluateVerdict();
+    })();
+
+    var webrtcTask = (async function () {
+      if (typeof RTCPeerConnection !== 'function') {
+        state.webrtc = { unsupported: true, results: {}, anyIp: false, leak: false };
+        renderWebRTCCard();
+        evaluateVerdict();
+        return;
+      }
+      var results = {};
+      var anyIp = false, anyLeak = false;
+      await Promise.all(STUNS.map(async function (s) {
+        var r = await stunProbe(s.host);
+        if (r.ip) {
+          anyIp = true;
+          var k = lineKey(r.ip);
+          if (state.cnExit && state.cnExit.cc === 'CN' && lineKey(state.cnExit.ip) === k) {
+            r.line = 'local';
+          } else if (state.aiExit && state.aiExit.ip && lineKey(state.aiExit.ip) === k) {
+            r.line = 'ai';
+          } else if (state.relayExit && state.relayExit.ip && lineKey(state.relayExit.ip) === k) {
+            r.line = 'relay';
+          } else {
+            var g = await lookupIpGeoBasic(r.ip);
+            r.cc = g.cc;
+            r.line = g.cc === 'CN' ? 'local' : (g.cc ? 'proxy' : 'unknown');
+          }
+          if (r.line === 'local') anyLeak = true;
+        }
+        results[s.id] = r;
+      }));
+      if (seq !== state.runSeq) return;
+      state.webrtc = { unsupported: false, results: results, anyIp: anyIp, leak: anyLeak };
+      renderWebRTCCard();
+      evaluateVerdict();
+    })();
+
+    var ipv6Task = (async function () {
+      var list = await probeIPv6();
+      if (seq !== state.runSeq) return;
+      var anyV6 = list.some(function (x) { return x.ok && x.ip; });
+      var leak = list.some(function (x) { return x.ok && x.cc === 'CN'; });
+      state.ipv6 = { results: list, anyV6: anyV6, leak: leak };
+      renderIPv6Card();
+      evaluateVerdict();
+    })();
+
+    var customTask = runCustomProbes(seq);
+
+    await Promise.all([purityTask, dnsTask, webrtcTask, ipv6Task, customTask]);
+    if (seq !== state.runSeq) return;
+
+    runBtn.disabled = false;
+    runBtn.textContent = '重新检测';
+    state.running = false;
+  }
+
+  /* ---------- Copy Diagnostic Report ---------- */
+
+  function buildReportText() {
+    var lines = [];
+    lines.push('# NetCheck 网络分流诊断报告');
+    lines.push('- 检测时间：' + new Date().toLocaleString('zh-CN', { hour12: false }));
+    lines.push('- 脱敏模式：' + (state.masked ? '已开启' : '未开启'));
+    lines.push('- 总结论：' + (state.verdictSummary.text || '检测中'));
+    if (state.expectedIp) {
+      lines.push('- 锁定预期住宅 IP：' + maskIp(state.expectedIp));
+    }
+    lines.push('');
+    lines.push('## 1. 三段分流出口');
+    var fmtExit = function (label, obj) {
+      if (!obj || !obj.ip) return '- ' + label + '：未获取到出口 IP';
+      var geo = maskGeo([obj.region, obj.detail].filter(Boolean).join(' · '));
+      return '- ' + label + '：' + maskIp(obj.ip) + (geo ? ' (' + geo + ')' : '') + (obj.latency != null ? ' · ' + obj.latency + 'ms' : '');
+    };
+    lines.push(fmtExit('静态住宅 IP 出口', state.aiExit));
+    if (state.routing.claude && state.routing.claude.ip) {
+      lines.push('  - Claude：' + maskIp(state.routing.claude.ip) + ' (' + state.routing.claude.latency + 'ms)');
+    }
+    if (state.routing.chatgpt && state.routing.chatgpt.ip) {
+      lines.push('  - ChatGPT：' + maskIp(state.routing.chatgpt.ip) + ' (' + state.routing.chatgpt.latency + 'ms)');
+    }
+    if (state.routing.gemini) {
+      lines.push('  - Google/Gemini：' + (state.routing.gemini.ok ? state.routing.gemini.latency + 'ms' : '失败'));
+    }
+    lines.push(fmtExit('日常上网出口（中转）', state.relayExit));
+    if (state.routing.fallback && state.routing.fallback.ip) {
+      lines.push('  - MATCH 兜底探针：' + maskIp(state.routing.fallback.ip) + ' (' + (state.routing.fallback.cc || '?') + ', ' + state.routing.fallback.latency + 'ms)');
+    }
+    lines.push(fmtExit('国内直连出口', state.cnExit));
+
+    lines.push('');
+    lines.push('## 2. 住宅 IP 纯净度与环境');
+    if (state.purity) {
+      var p = state.purity;
+      lines.push('- ASN / ISP：' + p.asn + ' · ' + (state.masked ? maskText(p.isp) : p.isp));
+      if (p.riskScore != null) lines.push('- 风险分：' + p.riskScore + '/100 (VPN:' + p.isVpn + ', Proxy:' + p.isProxy + ', Tor:' + p.isTor + ', DC:' + p.isDatacenter + ')');
+      lines.push('- IP 时区：' + (p.timezone || '-'));
+    } else {
+      lines.push('- 暂未获取到纯净度信息');
+    }
+    lines.push('- 浏览器时区 / 语言：' + $('e-tz').textContent + ' / ' + $('e-lang').textContent);
+
+    lines.push('');
+    lines.push('## 3. 防泄露检测');
+    lines.push('- DNS 泄露：' + (!state.dns ? '未完成' : state.dns.leak ? '⚠ 存在国内 DNS 泄露' : state.dns.anyIp ? '✓ 无泄露' : '服务无响应'));
+    lines.push('- WebRTC 泄露：' + (!state.webrtc ? '未完成' : state.webrtc.leak ? '⚠ 存在本地 IP 泄露' : '✓ 无泄露'));
+    lines.push('- IPv6 泄露：' + (!state.ipv6 ? '未完成' : state.ipv6.leak ? '⚠ 存在国内 IPv6 泄露' : state.ipv6.anyV6 ? '✓ 经代理无泄露' : '✓ 未暴露 IPv6'));
+    return lines.join('\n');
+  }
+
+  /* ---------- Event Wiring & Init ---------- */
+
+  function syncMaskInput() {
+    $('expectedIpInput').type = state.masked ? 'password' : 'text';
+  }
+
+  function rerenderAll() {
+    syncMaskInput();
+    renderRoutingCards();
+    renderPurityAndEnv();
+    renderDnsCard();
+    renderWebRTCCard();
+    renderIPv6Card();
+    renderCustomProbes();
+    evaluateVerdict();
+  }
+
+  function init() {
+    // Load saved settings
+    state.masked = loadStorage(KEYS.MASK, '0') === '1';
+    $('maskToggle').checked = state.masked;
+
+    state.expectedIp = loadStorage(KEYS.EXPECTED_IP, '');
+    $('expectedIpInput').value = state.expectedIp;
+    syncMaskInput();
+
+    loadCustomProbes();
+
+    $('runBtn').addEventListener('click', runAllChecks);
+
+    $('maskToggle').addEventListener('change', function () {
+      state.masked = this.checked;
+      saveStorage(KEYS.MASK, state.masked ? '1' : '0');
+      rerenderAll();
+    });
+
+    $('saveLockBtn').addEventListener('click', function () {
+      var val = $('expectedIpInput').value.trim();
+      if (val && !/^[0-9a-fA-F.:]+$/.test(val)) {
+        showToast('请输入合法的 IPv4/IPv6 地址或网段前缀');
+        return;
+      }
+      state.expectedIp = val;
+      saveStorage(KEYS.EXPECTED_IP, val);
+      rerenderAll();
+      showToast(val ? '已保存预期住宅 IP 锁定' : '已清除 IP 锁定');
+    });
+
+    $('useCurrentAiBtn').addEventListener('click', function () {
+      if (!state.aiExit || !state.aiExit.ip) {
+        showToast('尚未获取到当前 AI 出口 IP');
+        return;
+      }
+      state.expectedIp = state.aiExit.ip;
+      $('expectedIpInput').value = state.expectedIp;
+      saveStorage(KEYS.EXPECTED_IP, state.expectedIp);
+      rerenderAll();
+      showToast('已锁定当前 AI 出口 IP');
+    });
+
+    $('clearLockBtn').addEventListener('click', function () {
+      state.expectedIp = '';
+      $('expectedIpInput').value = '';
+      saveStorage(KEYS.EXPECTED_IP, '');
+      rerenderAll();
+      showToast('已清除 IP 锁定');
+    });
+
+    $('copyBtn').addEventListener('click', async function () {
+      var text = buildReportText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已复制诊断报告到剪贴板');
+      } catch (e) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制诊断报告');
+      }
+    });
+
+    $('customForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var raw = $('customHostInput').value.trim().toLowerCase()
+        .replace(/^https?:\/\//, '').replace(/\/.*$/, '').trim();
+      if (!raw || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(raw)) {
+        showToast('请输入有效域名，例如 cursor.com');
+        return;
+      }
+      var mode = $('customModeSelect').value;
+      var item = { id: 'c_' + Date.now(), host: raw, mode: mode };
+      state.customProbes.push(item);
+      saveCustomProbes();
+      $('customHostInput').value = '';
+      renderCustomProbes();
+      var seq = state.runSeq;
+      var target = mode === 'trace'
+        ? { type: 'trace', url: 'https://' + raw + '/cdn-cgi/trace' }
+        : { type: 'ping', url: 'https://' + raw + '/favicon.ico' };
+      runSingleProbe(target).then(function (res) {
+        if (seq !== state.runSeq) return;
+        state.customResults[item.id] = res;
+        renderCustomProbes();
+      });
+    });
+
+    $('rows-custom').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-del-idx]');
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-del-idx'));
+      if (!isNaN(idx) && state.customProbes[idx]) {
+        var removed = state.customProbes.splice(idx, 1)[0];
+        delete state.customResults[removed.id];
+        saveCustomProbes();
+        renderCustomProbes();
+      }
+    });
+
+    renderPurityAndEnv();
+    setTimeout(runAllChecks, 60);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
